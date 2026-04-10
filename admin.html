@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEEP CAR - Tableau de Bord Admin</title>
+    <style>
+        /* 1. DESIGN PRO ADMIN (BASE) */
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap');
+        
+        :root { --primary: #FFD700; --dark: #1a202c; --light-gray: #f4f7f6; }
+        
+        body { font-family: 'Poppins', sans-serif; background-color: var(--light-gray); margin: 0; padding: 0; color: #2d3748; }
+        
+        /* --- LOGIN SCREEN CSS --- */
+        #login-overlay {
+            position: fixed; inset: 0; background: var(--dark);
+            display: flex; align-items: center; justify-content: center; z-index: 9999;
+        }
+        .login-box {
+            background: white; padding: 40px; border-radius: 20px; text-align: center;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3); width: 90%; max-width: 380px;
+        }
+        .login-box h1 { color: var(--dark); margin-bottom: 5px; font-weight: 800; }
+        .login-box h1 span { color: var(--primary); }
+        .login-box p { color: #718096; font-size: 14px; margin-bottom: 25px; }
+        .login-box input {
+            width: 100%; padding: 15px; margin-bottom: 20px; border: 2px solid #edf2f7;
+            border-radius: 10px; outline: none; font-size: 16px; text-align: center; box-sizing: border-box;
+            transition: 0.3s;
+        }
+        .login-box input:focus { border-color: var(--primary); }
+        .btn-login {
+            background: var(--dark); color: white; border: none; padding: 15px;
+            border-radius: 10px; cursor: pointer; font-weight: 700; width: 100%; transition: 0.3s;
+            text-transform: uppercase; letter-spacing: 1px;
+        }
+        .btn-login:hover { background: var(--primary); color: var(--dark); }
+
+        /* --- DASHBOARD CSS --- */
+        #admin-main-content { padding: 30px; display: none; } 
+        
+        .header-admin { text-align: center; margin-bottom: 40px; position: relative; }
+        .header-admin h1 { color: #1a202c; font-weight: 800; font-size: 32px; margin: 0; }
+        .header-admin span { color: var(--primary); }
+        .btn-logout { position: absolute; right: 0; top: 10px; background: #feb2b2; color: #c53030; border: none; padding: 8px 15px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 12px; }
+
+        .container { background: white; padding: 35px; border-radius: 15px; max-width: 1000px; margin: 0 auto 40px; box-shadow: 0 10px 30px rgba(0,0,0,0.04); }
+        h2 { margin-top: 0; color: #1a202c; font-size: 20px; border-bottom: 2px solid #f0f4f8; padding-bottom: 15px; margin-bottom: 25px; text-align: center; }
+        
+        .admin-tabs { display: flex; justify-content: center; gap: 15px; margin-bottom: 30px; flex-wrap: wrap; }
+        .tab-btn { padding: 12px 25px; background: white; border: 2px solid #e2e8f0; border-radius: 10px; font-family: 'Poppins'; font-weight: 700; color: #4a5568; cursor: pointer; transition: 0.3s; font-size: 14px; }
+        .tab-btn.active { background: #1a202c; color: var(--primary); border-color: #1a202c; }
+
+        .form-group { display: flex; gap: 20px; margin-bottom: 20px; }
+        .form-group > div { flex: 1; }
+        label { display: block; font-size: 12px; font-weight: 700; color: #4a5568; margin-bottom: 8px; text-transform: uppercase; }
+        input, select { width: 100%; padding: 14px; border: 1px solid #e2e8f0; border-radius: 8px; font-family: 'Poppins'; font-size: 14px; outline: none; box-sizing: border-box; background: #f8fafc; }
+        
+        .btn-primary { background: #1a202c; color: white; width: 100%; padding: 14px; border: none; border-radius: 8px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+        .btn-primary:hover { background: var(--primary); color: #1a202c; }
+        
+        table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 14px; }
+        th, td { padding: 16px; border-bottom: 1px solid #edf2f7; text-align: center; }
+        th { background: #f8fafc; color: #4a5568; text-transform: uppercase; font-size: 12px; font-weight: 700; }
+        
+        .thumb-img { width: 70px; height: 45px; object-fit: cover; border-radius: 6px; }
+        .btn-action { padding: 8px 12px; border-radius: 6px; border: none; font-size: 14px; cursor: pointer; font-weight: 600; margin: 2px; transition: 0.2s; }
+        .btn-edit { background: #ebf8ff; color: #3182ce; }
+        .btn-delete { background: #fff5f5; color: #e53e3e; }
+        .btn-view { background: #e6fffa; color: #319795; }
+        .btn-action:hover { transform: scale(1.1); }
+
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 1000; }
+        .modal-content { background: white; padding: 40px; border-radius: 15px; width: 90%; max-width: 500px; }
+
+        /* ✅ FIX DÉCONNEXION MOBILE */
+        @media (max-width: 768px) {
+            .form-group { flex-direction: column; gap: 10px; }
+            #admin-main-content { padding: 15px; }
+            .header-admin { display: flex; flex-direction: column; align-items: center; }
+            .btn-logout { 
+                position: relative; 
+                top: 0; 
+                right: 0; 
+                margin-top: 15px; 
+                display: inline-block;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="login-overlay">
+        <div class="login-box">
+            <h1>KEEP<span>CAR</span></h1>
+            <p>Espace d'Administration Sécurisé</p>
+            <input type="password" id="pass-input" placeholder="Mot de passe" onkeypress="if(event.key === 'Enter') verifyLogin()">
+            <button class="btn-login" onclick="verifyLogin()">Se Connecter</button>
+        </div>
+    </div>
+
+    <div id="admin-main-content">
+        <div class="header-admin">
+            <h1>KEEP<span>CAR</span></h1>
+            <p>Tableau de Bord</p>
+            <button class="btn-logout" onclick="location.reload()">🔒 Déconnexion</button>
+        </div>
+
+        <div class="admin-tabs">
+            <button class="tab-btn active" onclick="switchTab('ajout')">🚘 Ajouter un Véhicule</button>
+            <button class="tab-btn" onclick="switchTab('liste')">🛠️ Gestion de la Flotte</button>
+        </div>
+
+        <div class="container" id="section-ajout">
+            <h2>🚘 Ajouter un Nouveau Véhicule</h2>
+            <form id="voitureForm">
+                <div class="form-group">
+                    <div><label>Marque</label><input type="text" id="marque" placeholder="Saisissez la marque..." required></div>
+                    <div><label>Modèle</label><input type="text" id="modele" placeholder="Saisissez le modèle..." required></div>
+                </div>
+                <div class="form-group">
+                    <div>
+                        <label>Transmission</label>
+                        <select id="transmission" required>
+                            <option value="Automatique">Automatique</option>
+                            <option value="Manuelle">Manuelle</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label>Carburant</label>
+                        <select id="carburant" required>
+                            <option value="Diesel">Diesel</option>
+                            <option value="Essence">Essence</option>
+                            <option value="Hybride">Hybride</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <div><label>Prix par Jour (DH)</label><input type="number" id="prix" placeholder="Montant en DH..." required></div>
+                    <div><label>Nombre de Places 👥</label><input type="number" id="places" placeholder="Nombre..." required></div>
+                </div>
+                <div class="form-group">
+                    <div><label>Photo</label><input type="file" id="image" accept="image/*" required></div>
+                </div>
+                <button type="submit" class="btn btn-primary">➕ Enregistrer le véhicule</button>
+            </form>
+        </div>
+
+        <div class="container" id="section-liste" style="display: none;">
+            <h2>🛠️ Gestion de la Flotte</h2>
+            <div style="overflow-x: auto;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th style="text-align: left;">Véhicule</th>
+                            <th>Détails</th>
+                            <th>Prix / Jour</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="liste-admin"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <h2>✏️ Modifier le Véhicule</h2>
+            <form id="editForm">
+                <input type="hidden" id="edit-id">
+                <div class="form-group">
+                    <div><label>Marque</label><input type="text" id="edit-marque" required></div>
+                    <div><label>Modèle</label><input type="text" id="edit-modele" required></div>
+                </div>
+                <div class="form-group">
+                    <div><label>Prix (DH)</label><input type="number" id="edit-prix" required></div>
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 20px;">
+                    <button type="button" class="btn" onclick="fermerModal()" style="flex: 1; background: #eee;">Annuler</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 2;">💾 Sauvegarder</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const REPLIT_URL = "https://c38b7dc3-e4ba-466a-8350-140cec0324d8-00-2x7e8r8ei2s1x.janeway.replit.dev";
+        const PASSWORD_ADMIN = "KeepCar2026"; 
+
+        function verifyLogin() {
+            const val = document.getElementById('pass-input').value;
+            if(val === PASSWORD_ADMIN) {
+                document.getElementById('login-overlay').style.display = 'none';
+                document.getElementById('admin-main-content').style.display = 'block';
+                chargerListeAdmin();
+            } else {
+                alert("❌ Mot de passe incorrect !");
+                document.getElementById('pass-input').value = "";
+            }
+        }
+
+        function switchTab(tab) {
+            document.getElementById('section-ajout').style.display = tab === 'ajout' ? 'block' : 'none';
+            document.getElementById('section-liste').style.display = tab === 'liste' ? 'block' : 'none';
+            document.querySelectorAll('.tab-btn')[0].classList.toggle('active', tab === 'ajout');
+            document.querySelectorAll('.tab-btn')[1].classList.toggle('active', tab === 'liste');
+        }
+
+        document.getElementById('voitureForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const formData = new FormData();
+            formData.append('marque', document.getElementById('marque').value);
+            formData.append('modele', document.getElementById('modele').value);
+            formData.append('transmission', document.getElementById('transmission').value);
+            formData.append('carburant', document.getElementById('carburant').value);
+            formData.append('prixParJour', document.getElementById('prix').value);
+            formData.append('places', document.getElementById('places').value); 
+            formData.append('image', document.getElementById('image').files[0]);
+
+            try {
+                const res = await fetch(`${REPLIT_URL}/ajouter-voiture`, { method: 'POST', body: formData });
+                if(res.ok) { alert('✅ Ajoutée !'); document.getElementById('voitureForm').reset(); chargerListeAdmin(); }
+            } catch(e) { alert("Server Error"); }
+        });
+
+        async function chargerListeAdmin() {
+            try {
+                const res = await fetch(`${REPLIT_URL}/toutes-les-voitures`);
+                const voitures = await res.json();
+                document.getElementById('liste-admin').innerHTML = voitures.map(v => {
+                    const isDispo = v.disponible !== false;
+                    return `
+                    <tr style="${isDispo ? '' : 'opacity: 0.6; background: #f7fafc;'}">
+                        <td>
+                            <div style="display:flex; align-items:center; gap:10px; text-align:left;">
+                                <img src="${REPLIT_URL}${v.image}" class="thumb-img" style="${isDispo ? '' : 'filter: grayscale(100%);'}">
+                                <b>${v.marque} ${v.modele} ${isDispo ? '' : '<br><span style="color:#e53e3e; font-size:10px;">(Masqué 🙈)</span>'}</b>
+                            </div>
+                        </td>
+                        <td style="font-size:12px;">⚙️ ${v.transmission}<br>⛽ ${v.carburant}<br>👥 ${v.places || 5} Places</td>
+                        <td><b>${v.prixParJour} DH</b></td>
+                        <td>
+                            <button class="btn-action btn-edit" onclick="ouvrirModal('${v._id}', '${v.marque}', '${v.modele}', ${v.prixParJour})">✏️</button>
+                            <button class="btn-action btn-view" onclick="toggleVisibilite('${v._id}')">${isDispo ? '👁️' : '🙈'}</button>
+                            <button class="btn-action btn-delete" onclick="supprimerVoiture('${v._id}')">🗑️</button>
+                        </td>
+                    </tr>
+                `}).join('');
+            } catch(e) { console.log("Error loading list"); }
+        }
+
+        async function toggleVisibilite(id) {
+            try {
+                await fetch(`${REPLIT_URL}/toggle-disponibilite/${id}`, { method: 'PUT' });
+                chargerListeAdmin();
+            } catch (error) { alert("❌ Erreur de connexion"); }
+        }
+
+        async function supprimerVoiture(id) {
+            if (confirm("Supprimer ce véhicule ?")) {
+                await fetch(`${REPLIT_URL}/supprimer-voiture/${id}`, { method: 'DELETE' });
+                chargerListeAdmin();
+            }
+        }
+
+        function ouvrirModal(id, marque, modele, prix) {
+            document.getElementById('edit-id').value = id;
+            document.getElementById('edit-marque').value = marque;
+            document.getElementById('edit-modele').value = modele;
+            document.getElementById('edit-prix').value = prix;
+            document.getElementById('editModal').style.display = 'flex';
+        }
+        function fermerModal() { document.getElementById('editModal').style.display = 'none'; }
+
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            const id = document.getElementById('edit-id').value;
+            const data = {
+                marque: document.getElementById('edit-marque').value,
+                modele: document.getElementById('edit-modele').value,
+                prixParJour: document.getElementById('edit-prix').value
+            };
+            await fetch(`${REPLIT_URL}/modifier-voiture/${id}`, { 
+                method: 'PUT', 
+                headers: { 'Content-Type': 'application/json' }, 
+                body: JSON.stringify(data) 
+            });
+            alert('✅ Modifiée !'); fermerModal(); chargerListeAdmin();
+        });
+    </script>
+</body>
+</html>

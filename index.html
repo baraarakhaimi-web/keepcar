@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KEEP CAR | Location de Voitures de Luxe</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        /* CSS dyal l-qism jdida dyal Contact bach yban pro b7al t-swira */
+        .contact-section {
+            padding: 80px 20px;
+            background-color: #fafafa;
+        }
+        .contact-header {
+            max-width: 1000px;
+            margin: 0 auto 40px auto;
+        }
+        .contact-header h2 {
+            font-size: 32px;
+            margin-bottom: 10px;
+            color: #1a202c;
+        }
+        .contact-header p {
+            font-size: 18px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+        .contact-wrapper {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 50px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .contact-form-container {
+            flex: 1;
+            min-width: 300px;
+        }
+        .contact-form-container input, .contact-form-container textarea {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 15px;
+            background-color: white;
+        }
+        .contact-form-container textarea {
+            height: 150px;
+            resize: vertical;
+        }
+        .btn-submit-contact {
+            width: 100%;
+            padding: 18px;
+            background-color: #111;
+            color: white;
+            border: none;
+            font-weight: bold;
+            font-size: 14px;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .btn-submit-contact:hover {
+            background-color: #FFD700;
+            color: black;
+        }
+        .contact-info-container {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+            padding-top: 10px;
+        }
+        .info-item {
+            display: flex;
+            gap: 20px;
+            align-items: flex-start;
+        }
+        .info-item .icon {
+            color: #d4af37;
+            font-size: 24px;
+        }
+        .info-item h4 {
+            margin: 0 0 8px 0;
+            font-size: 18px;
+            color: #1a202c;
+        }
+        .info-item p {
+            margin: 0;
+            color: #718096;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="toast"></div>
+
+    <nav class="navbar">
+        <div class="logo">KEEP<span>CAR</span></div>
+        <div class="hamburger" onclick="toggleMenu()">☰</div>
+        
+        <ul class="nav-links" id="nav-links">
+            <li><a href="#" onclick="toggleMenu()">Accueil</a></li>
+            <li><a href="#cars" onclick="toggleMenu()">Notre Flotte</a></li>
+            <li><a href="#about" onclick="toggleMenu()">Pourquoi Nous</a></li>
+            <li><a href="#" onclick="ouvrirContact(); toggleMenu()">Contact</a></li>
+        </ul>
+    </nav>
+
+    <header class="hero">
+        <div class="hero-content">
+            <h1 class="reveal">Voyagez en Toute Élégance</h1>
+            <p class="reveal">Services de location de voitures premium pour vos affaires et loisirs au Maroc.</p>
+            <a href="#cars" class="btn-search reveal" style="text-decoration: none;">Découvrir la Flotte</a>
+        </div>
+    </header>
+
+    <div class="search-container reveal">
+        <div class="search-group">
+            <label>Marque</label>
+            <select id="filter-marque">
+                <option value="all">Toutes les Marques</option>
+            </select>
+        </div>
+        <div class="search-group">
+            <label>Boîte de Vitesse</label>
+            <select id="filter-trans">
+                <option value="all">Tous les Types</option>
+                <option value="Automatique">Automatique</option>
+                <option value="Manuelle">Manuelle</option>
+            </select>
+        </div>
+        <button class="btn-search" onclick="filtrerVoitures()">Rechercher</button>
+    </div>
+
+    <section class="features" id="about">
+        <div class="feature-card reveal">
+            <span class="feature-icon">🛡️</span>
+            <h3>Assurance Complète</h3>
+            <p>Roulez l'esprit tranquille. Tous nos véhicules bénéficient d'une couverture d'assurance premium.</p>
+        </div>
+        <div class="feature-card reveal">
+            <span class="feature-icon">✨</span>
+            <h3>Flotte Premium</h3>
+            <p>Des citadines aux SUV de luxe, notre flotte est entretenue selon les normes les plus strictes.</p>
+        </div>
+        <div class="feature-card reveal">
+            <span class="feature-icon">⏱️</span>
+            <h3>Assistance 24/7</h3>
+            <p>Notre équipe dédiée est toujours disponible pour vous assister partout au Maroc.</p>
+        </div>
+    </section>
+
+    <h2 id="cars" style="text-align: center; font-size: 32px; margin-bottom: 40px;" class="reveal">Notre Flotte Premium</h2>
+    <div class="container" id="liste-voitures"></div>
+
+    <div class="modal-overlay" id="reservationModal">
+        <div class="modal-content" style="max-width: 500px;">
+            <h2 style="margin-bottom: 25px;">📅 Réservation: <span id="nom-voiture-modal" style="color: var(--secondary);"></span></h2>
+            
+            <div class="form-group"><label>Nom Complet</label><input type="text" id="client-name" placeholder="Votre nom et prénom" required></div>
+            <div class="form-group"><label>Téléphone</label><input type="text" id="client-phone" placeholder="+212 6 XX XX XX XX" required></div>
+            <div class="form-group"><label>Adresse Email</label><input type="email" id="client-email" placeholder="client@exemple.com" required></div>
+
+            <div style="display: flex; gap: 10px; margin-top: 15px;">
+                <div class="form-group" style="flex: 1;"><label>Date de Départ</label><input type="date" id="date-debut" onchange="calculerTotal()"></div>
+                <div class="form-group" style="flex: 1;"><label>Date de Retour</label><input type="date" id="date-fin" onchange="calculerTotal()"></div>
+            </div>
+            
+            <div class="box-total">Estimation Totale: <span id="total-prix">0 DH</span></div>
+            
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="fermerModal()">Annuler</button>
+                <button class="btn-confirm" id="btn-submit-booking" onclick="envoyerEmail()">Envoyer la Demande</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="contactModal">
+        <div class="modal-content" style="max-width: 800px; position: relative;">
+            <button onclick="fermerContact()" style="position: absolute; top: 15px; right: 20px; background: none; border: none; font-size: 24px; cursor: pointer; color: #a0aec0;">✖</button>
+            
+            <div style="text-align: center; margin-bottom: 25px;">
+                <h2 style="font-size: 28px; color: #1a202c; margin-bottom: 5px;">Contactez-nous</h2>
+                <p style="color: #718096; font-size: 15px;">Envoyez-nous votre demande</p>
+            </div>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 30px;">
+                <div style="flex: 1; min-width: 300px;">
+                    <form id="contact-form" onsubmit="envoyerMessageContact(event)">
+                        <div class="form-group"><input type="text" id="contact-name" placeholder="Nom Complet" required style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; border-radius: 5px; font-family: inherit;"></div>
+                        <div class="form-group"><input type="tel" id="contact-phone" placeholder="Téléphone" required style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; border-radius: 5px; font-family: inherit;"></div>
+                        <div class="form-group"><input type="email" id="contact-email" placeholder="Email" required style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; border-radius: 5px; font-family: inherit;"></div>
+                        <div class="form-group"><textarea id="contact-message" placeholder="Écrivez votre message ici..." required style="width: 100%; padding: 12px; margin-bottom: 15px; border: 1px solid #e2e8f0; border-radius: 5px; height: 100px; font-family: inherit; resize: vertical;"></textarea></div>
+                        <button type="submit" id="btn-submit-contact" class="btn-confirm" style="width: 100%;">ENVOYER LA DEMANDE</button>
+                    </form>
+                </div>
+
+                <div style="flex: 1; min-width: 250px; display: flex; flex-direction: column; gap: 20px; justify-content: center;">
+                    <div style="display: flex; gap: 15px; align-items: flex-start;">
+                        <span style="font-size: 24px;">📍</span>
+                        <div><h4 style="margin: 0 0 5px 0; color: #1a202c; font-size: 16px;">Adresse</h4><p style="margin: 0; color: #718096; font-size: 14px; line-height: 1.5;">Quartier Gauthier, Avenue Moulay Youssef,<br>Casablanca, Maroc</p></div>
+                    </div>
+                    <div style="display: flex; gap: 15px; align-items: flex-start;">
+                        <span style="font-size: 24px;">✉️</span>
+                        <div><h4 style="margin: 0 0 5px 0; color: #1a202c; font-size: 16px;">Email</h4><p style="margin: 0; color: #718096; font-size: 14px;">youssefnakata1949@gmail.com</p></div>
+                    </div>
+                    <div style="display: flex; gap: 15px; align-items: flex-start;">
+                        <span style="font-size: 24px;">📞</span>
+                        <div><h4 style="margin: 0 0 5px 0; color: #1a202c; font-size: 16px;">Contacter nous</h4><p style="margin: 0; color: #718096; font-size: 14px;">+212 6 63 69 39 64</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="footer-container">
+            <div class="footer-col">
+                <h3>KEEP CAR</h3>
+                <p style="color: #a0aec0; font-size: 14px; line-height: 1.6; margin-bottom: 15px;">
+                    Agence de Location de Voitures<br>
+                    <span style="color: white; font-weight: 600;">Luxury Rent Car</span>
+                </p>
+                <div style="background: rgba(255, 215, 0, 0.1); padding: 15px; border-left: 3px solid var(--primary); border-radius: 5px;">
+                    <span style="color: var(--primary); font-size: 12px; font-weight: 700; display: block; margin-bottom: 5px;">DIRECTEUR GÉNÉRAL</span>
+                    <strong style="color: white; font-size: 15px;">Youssef Bahlaouane</strong>
+                </div>
+            </div>
+
+            <div class="footer-col">
+                <h3>CONTACT</h3>
+                <ul style="padding: 0; margin: 0;">
+                    <li style="display: flex; gap: 10px; align-items: flex-start;">
+                        <span style="font-size: 16px;">📍</span>
+                        <span style="line-height: 1.5;">Hay Walaa Secteur 2 Tranche 1,<br>Immeuble 8 Magasin 1,<br>Sidi Moumen, Casablanca</span>
+                    </li>
+                    <li style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px;">
+                        <span style="font-size: 16px;">📞</span>
+                        <span style="line-height: 1.5;">06 63 69 39 64<br>06 89 38 62 66</span>
+                    </li>
+                    <li style="display: flex; gap: 10px; align-items: center; margin-top: 10px;">
+                        <span style="font-size: 16px;">✉️</span>
+                        <span>youssefnakata1949@gmail.com</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="footer-col">
+                <h3>LIENS RAPIDES</h3>
+                <ul style="padding: 0; margin: 0;">
+                    <li style="margin-bottom: 12px;"><a href="#" style="color: #a0aec0; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='#FFD700'" onmouseout="this.style.color='#a0aec0'">🏠 Accueil</a></li>
+                    <li style="margin-bottom: 12px;"><a href="#cars" style="color: #a0aec0; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='#FFD700'" onmouseout="this.style.color='#a0aec0'">🚘 Notre Flotte</a></li>
+                    <li style="margin-bottom: 12px;"><a href="http://www.keepcar.com" target="_blank" style="color: #a0aec0; text-decoration: none; transition: 0.3s;" onmouseover="this.style.color='#FFD700'" onmouseout="this.style.color='#a0aec0'">🌐 www.keepcar.com</a></li>
+                </ul>
+            </div>
+        </div>
+        
+        <p style="text-align: center; color: #4a5568; font-size: 13px; margin-top: 30px; border-top: 1px solid #2d3748; padding-top: 25px;">
+            &copy; 2026 KEEP CAR. Tous droits réservés.
+        </p>
+    </footer>
+
+    <a href="https://wa.me/212663693964" class="float-wa" target="_blank">
+        <img src="https://upload.wikimedia.org/wikipedia/commons/6/6b/WhatsApp.svg" alt="WA" width="35">
+    </a>
+
+    <script>
+        const REPLIT_URL = "https://c38b7dc3-e4ba-466a-8350-140cec0324d8-00-2x7e8r8ei2s1x.janeway.replit.dev";
+        let voitureSelectionnee = {};
+        let toutesLesVoitures = [];
+
+        function toggleMenu() {
+            document.getElementById("nav-links").classList.toggle("active");
+        }
+        
+        function showToast(msg, color = "#0a0a0a") {
+            const t = document.getElementById('toast');
+            t.innerText = msg; t.style.background = color; t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        window.addEventListener('scroll', () => {
+            document.querySelectorAll('.reveal').forEach(el => {
+                if(el.getBoundingClientRect().top < window.innerHeight - 100) el.classList.add('active');
+            });
+        });
+
+        async function chargerVoitures() {
+            try {
+               const response = await fetch(`${REPLIT_URL}/toutes-les-voitures`);
+                let data = await response.json();
+                toutesLesVoitures = data.filter(v => v.disponible !== false);
+                renderCars(toutesLesVoitures);
+                renderFooterCars(toutesLesVoitures);
+                remplirFiltreMarques(toutesLesVoitures);
+                setTimeout(() => window.dispatchEvent(new Event('scroll')), 500);
+            } catch (e) { showToast("Erreur Serveur", "#f56565"); }
+        }
+
+        function renderCars(data) {
+            const conteneur = document.getElementById('liste-voitures');
+            conteneur.innerHTML = data.map(v => `
+                <div class="carte-voiture reveal active">
+                    <img src="${REPLIT_URL}${v.image}" class="img-voiture" onerror="this.src='placeholder.jpg'">
+                    <div class="details">
+                        <h3>${v.marque} ${v.modele}</h3>
+                        <div class="badges">
+                            <span class="badge">⚙️ ${v.transmission || 'Auto'}</span>
+                            <span class="badge">⛽ ${v.carburant || 'Diesel'}</span>
+                            <span class="badge">👥 ${v.places || 5} Places</span> 
+                        </div>
+                        <div class="prix-container"><span class="prix">${v.prixParJour} DH</span><span style="color: #718096; font-size: 13px;"> / Jour</span></div>
+                        <button class="btn-reserver" onclick="ouvrirReservation('${v.marque}', '${v.modele}', ${v.prixParJour})">Réserver</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function remplirFiltreMarques(data) {
+            const selectMarque = document.getElementById('filter-marque');
+            const marquesUniques = [...new Set(data.map(v => v.marque))];
+            selectMarque.innerHTML = '<option value="all">Toutes les Marques</option>' + 
+                marquesUniques.map(m => `<option value="${m}">${m}</option>`).join('');
+        }
+
+        function renderFooterCars(data) {
+            const footerList = document.getElementById('footer-cars-list');
+            if (footerList) {
+                footerList.innerHTML = data.slice(0, 6).map(v => `
+                    <li style="margin-bottom: 8px;">
+                        <a href="#cars" style="color: #a0aec0; text-decoration: none; font-size: 14px; transition: 0.3s;" 
+                           onmouseover="this.style.color='#FFD700'" onmouseout="this.style.color='#a0aec0'">
+                           👉 ${v.marque} ${v.modele}
+                        </a>
+                    </li>
+                `).join('');
+            }
+        }
+
+        function filtrerVoitures() {
+            const mq = document.getElementById('filter-marque').value;
+            const tr = document.getElementById('filter-trans').value;
+            const filtered = toutesLesVoitures.filter(v => {
+                const matchMq = mq === 'all' || v.marque.toLowerCase() === mq.toLowerCase();
+                const matchTr = tr === 'all' || v.transmission.toLowerCase() === tr.toLowerCase();
+                return matchMq && matchTr;
+            });
+            renderCars(filtered);
+            document.getElementById('cars').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            if(filtered.length > 0) showToast(`${filtered.length} véhicules trouvés`, "var(--primary)");
+            else showToast(`Aucun véhicule trouvé`, "#f56565");
+        }
+
+        function ouvrirReservation(marque, modele, prix) {
+            voitureSelectionnee = { marque, modele, prix };
+            document.getElementById('nom-voiture-modal').innerText = marque + " " + modele;
+            document.getElementById('reservationModal').style.display = 'flex';
+        }
+        
+        function fermerModal() { document.getElementById('reservationModal').style.display = 'none'; }
+        
+        function ouvrirContact() {
+            document.getElementById('contactModal').style.display = 'flex';
+        }
+        
+        function fermerContact() {
+            document.getElementById('contactModal').style.display = 'none';
+        }
+
+        function calculerTotal() {
+            const d1 = new Date(document.getElementById('date-debut').value);
+            const d2 = new Date(document.getElementById('date-fin').value);
+            if(d1 && d2 && d2 >= d1) {
+                const days = Math.ceil(Math.abs(d2 - d1) / (1000 * 60 * 60 * 24)) || 1;
+                voitureSelectionnee.total = days * voitureSelectionnee.prix;
+                voitureSelectionnee.days = days;
+                document.getElementById('total-prix').innerText = `${voitureSelectionnee.total} DH (${days} Jours)`;
+            }
+        }
+
+        async function envoyerEmail() {
+            const name = document.getElementById('client-name').value;
+            const phone = document.getElementById('client-phone').value;
+            const email = document.getElementById('client-email').value;
+            const dateDebut = document.getElementById('date-debut').value;
+            const dateFin = document.getElementById('date-fin').value;
+
+            if(!name || !phone || !email || !dateDebut || !dateFin) {
+                return showToast("⚠️ Veuillez remplir tous les champs", "#f56565");
+            }
+            if(!voitureSelectionnee.total) {
+                return showToast("⚠️ Veuillez sélectionner des dates valides", "#f56565");
+            }
+
+            const btn = document.getElementById('btn-submit-booking');
+            btn.innerText = "ENVOI EN COURS...";
+            btn.disabled = true;
+
+            const messageComplet = `
+            Détails de la réservation :
+            - Véhicule: ${voitureSelectionnee.marque} ${voitureSelectionnee.modele}
+            - Date de départ: ${dateDebut}
+            - Date de retour: ${dateFin}
+            - Durée: ${voitureSelectionnee.days} jours
+            - Prix Total: ${voitureSelectionnee.total} DH
+            `;
+
+            const data = { name, phone, email, message: messageComplet };
+
+            try {
+                const res = await fetch(`${REPLIT_URL}/envoyer-email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if(res.ok) {
+                    showToast("✅ Demande envoyée avec succès!", "#48bb78");
+                    setTimeout(fermerModal, 2000);
+                    document.getElementById('client-name').value = '';
+                    document.getElementById('client-phone').value = '';
+                    document.getElementById('client-email').value = '';
+                    document.getElementById('date-debut').value = '';
+                    document.getElementById('date-fin').value = '';
+                    document.getElementById('total-prix').innerText = '0 DH';
+                } else {
+                    showToast("❌ Erreur serveur, veuillez réessayer.", "#f56565");
+                }
+            } catch (err) {
+                showToast("❌ Erreur de connexion.", "#f56565");
+            } finally {
+                btn.innerText = "Envoyer la Demande";
+                btn.disabled = false;
+            }
+        }
+
+        async function envoyerMessageContact(e) {
+            e.preventDefault();
+
+            const name = document.getElementById('contact-name').value;
+            const phone = document.getElementById('contact-phone').value;
+            const email = document.getElementById('contact-email').value;
+            const message = document.getElementById('contact-message').value;
+
+            if(!name || !phone || !email || !message) {
+                return showToast("⚠️ Veuillez remplir tous les champs", "#f56565");
+            }
+
+            const btn = document.getElementById('btn-submit-contact');
+            btn.innerText = "ENCOURS...";
+            btn.disabled = true;
+
+            const data = { name, phone, email, message };
+
+            try {
+                const res = await fetch(`${REPLIT_URL}/envoyer-email`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if(res.ok) {
+                    showToast("✅ Message envoyé avec succès!", "#48bb78");
+                    document.getElementById('contact-form').reset();
+                    setTimeout(fermerContact, 2000);
+                } else {
+                    showToast("❌ Erreur serveur, veuillez réessayer.", "#f56565");
+                }
+            } catch (err) {
+                showToast("❌ Erreur de connexion.", "#f56565");
+            } finally {
+                btn.innerText = "ENVOYER LA DEMANDE";
+                btn.disabled = false;
+            }
+        }
+
+        chargerVoitures();
+    </script>
+</body>
+</html>
