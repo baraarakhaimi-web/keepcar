@@ -320,7 +320,7 @@
             try {
                const response = await fetch(`${REPLIT_URL}/toutes-les-voitures`);
                 let data = await response.json();
-                toutesLesVoitures = data.filter(v => v.disponible !== false);
+                toutesLesVoitures = data; /* ✅ N-khelliw kolchi y-douz dima! */
                 renderCars(toutesLesVoitures);
                 renderFooterCars(toutesLesVoitures);
                 remplirFiltreMarques(toutesLesVoitures);
@@ -330,9 +330,21 @@
 
         function renderCars(data) {
             const conteneur = document.getElementById('liste-voitures');
-            conteneur.innerHTML = data.map(v => `
-                <div class="carte-voiture reveal active">
-                    <img src="${REPLIT_URL}${v.image}" class="img-voiture" onerror="this.src='placeholder.jpg'">
+            conteneur.innerHTML = data.map(v => {
+                const isLouee = v.disponible === false; /* ✅ N-choufou wach tomobila m-kriya */
+                
+                return `
+                <div class="carte-voiture reveal active" style="${isLouee ? 'opacity: 0.85;' : ''}">
+                    <div style="position: relative; overflow: hidden; border-radius: 15px 15px 0 0;">
+                        <img src="${REPLIT_URL}${v.image}" class="img-voiture" onerror="this.src='placeholder.jpg'" style="${isLouee ? 'filter: grayscale(60%);' : ''}">
+                        
+                        ${isLouee ? `
+                        <div style="position: absolute; top: 25px; left: -35px; background: #e53e3e; color: white; padding: 8px 45px; transform: rotate(-45deg); font-weight: 800; font-size: 14px; letter-spacing: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 10;">
+                            RÉSERVÉE
+                        </div>
+                        ` : ''}
+                    </div>
+
                     <div class="details">
                         <h3>${v.marque} ${v.modele}</h3>
                         <div class="badges">
@@ -341,10 +353,15 @@
                             <span class="badge">👥 ${v.places || 5} Places</span> 
                         </div>
                         <div class="prix-container"><span class="prix">${v.prixParJour} DH</span><span style="color: #718096; font-size: 13px;"> / Jour</span></div>
+                        
+                        ${isLouee ? `
+                        <button class="btn-reserver" style="background: #a0aec0; cursor: not-allowed;" disabled>Indisponible</button>
+                        ` : `
                         <button class="btn-reserver" onclick="ouvrirReservation('${v.marque}', '${v.modele}', ${v.prixParJour})">Réserver</button>
+                        `}
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
         }
 
         function remplirFiltreMarques(data) {
