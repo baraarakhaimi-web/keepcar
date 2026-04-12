@@ -68,8 +68,7 @@
         .btn-action { padding: 8px 12px; border-radius: 6px; border: none; font-size: 14px; cursor: pointer; font-weight: 600; margin: 2px; transition: 0.2s; }
         .btn-edit { background: #ebf8ff; color: #3182ce; }
         .btn-delete { background: #fff5f5; color: #e53e3e; }
-        .btn-view { background: #e6fffa; color: #319795; }
-        .btn-action:hover { transform: scale(1.1); }
+        .btn-view { padding: 8px 15px; border-radius: 6px; cursor: pointer; font-weight: bold; }
 
         .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.5); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 1000; }
         .modal-content { background: white; padding: 40px; border-radius: 15px; width: 90%; max-width: 500px; }
@@ -225,26 +224,49 @@
             } catch(e) { alert("Server Error"); }
         });
 
-        async function chargerListeAdmin() {
+      async function chargerListeAdmin() {
             try {
-                const res = await fetch(`${REPLIT_URL}/toutes-les-voitures`);
+                const res = await fetch(`${REPLIT_URL}/toutes-les-voitures?time=${Date.now()}`);
                 const voitures = await res.json();
                 document.getElementById('liste-admin').innerHTML = voitures.map(v => {
                     const isDispo = v.disponible !== false;
+                    
+                    // Style dyal l-badge 
+                    const statusBadge = isDispo 
+                        ? `<span style="background: #c6f6d5; color: #22543d; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1px solid #9ae6b4;">✅ DISPONIBLE</span>`
+                        : `<span style="background: #fed7d7; color: #822727; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 700; border: 1px solid #feb2b2;">🔴 LOUÉE</span>`;
+
                     return `
-                    <tr style="${isDispo ? '' : 'opacity: 0.6; background: #fff5f5;'}">
-                        <td>
-                            <div style="display:flex; align-items:center; gap:10px; text-align:left;">
-                                <img src="${REPLIT_URL}${v.image}" class="thumb-img" style="${isDispo ? '' : 'filter: grayscale(100%);'}">
-                                <b>${v.marque} ${v.modele} ${isDispo ? '' : '<br><span style="color:#e53e3e; font-size:11px; font-weight:800;">(Louée 🔴)</span>'}</b>
+                    <tr style="transition: 0.3s; ${isDispo ? '' : 'background: #fdf2f2;'}">
+                        <td style="padding: 15px;">
+                            <div style="display:flex; align-items:center; gap:15px; text-align:left;">
+                                <div style="position: relative;">
+                                    <img src="${REPLIT_URL}${v.image}" class="thumb-img" style="width: 80px; height: 50px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); ${isDispo ? '' : 'filter: grayscale(1);'}">
+                                </div>
+                                <div>
+                                    <b style="font-size: 15px; color: #1a202c; display: block;">${v.marque} ${v.modele}</b>
+                                    ${statusBadge}
+                                </div>
                             </div>
                         </td>
-                        <td style="font-size:12px;">⚙️ ${v.transmission}<br>⛽ ${v.carburant}<br>👥 ${v.places || 5} Places</td>
-                        <td><b>${v.prixParJour} DH</b></td>
+                        <td style="font-size:12px; color: #4a5568;">
+                            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px; text-align: left;">
+                                <span>⚙️ ${v.transmission}</span>
+                                <span>⛽ ${v.carburant}</span>
+                                <span>👥 ${v.places || 5} Pls</span>
+                            </div>
+                        </td>
+                        <td><b style="color: #2d3748; font-size: 16px;">${v.prixParJour} DH</b></td>
                         <td>
-                            <button class="btn-action btn-edit" onclick="ouvrirModal('${v._id}', '${v.marque}', '${v.modele}', ${v.prixParJour})" title="Modifier">✏️</button>
-                            <button class="btn-action btn-view" onclick="toggleVisibilite('${v._id}')" title="Changer l'état (Disponible / Louée)">${isDispo ? '✅' : '🔴'}</button>
-                            <button class="btn-action btn-delete" onclick="supprimerVoiture('${v._id}')" title="Supprimer">🗑️</button>
+                            <div style="display: flex; justify-content: center; gap: 8px;">
+                                <button class="btn-action" style="background: #edf2f7; color: #2d3748; border-radius: 8px; padding: 8px;" onclick="ouvrirModal('${v._id}', '${v.marque}', '${v.modele}', ${v.prixParJour})" title="Modifier">✏️</button>
+                                
+                                <button onclick="toggleVisibilite('${v._id}')" style="cursor: pointer; border: none; background: ${isDispo ? '#2d3748' : '#e53e3e'}; color: white; padding: 6px 15px; border-radius: 8px; font-weight: 600; font-size: 12px; transition: 0.3s; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+                                    ${isDispo ? 'Marquer Louée' : 'Rendre Dispo'}
+                                </button>
+
+                                <button class="btn-action" style="background: #fff5f5; color: #e53e3e; border-radius: 8px; padding: 8px;" onclick="supprimerVoiture('${v._id}')" title="Supprimer">🗑️</button>
+                            </div>
                         </td>
                     </tr>
                 `}).join('');
@@ -253,8 +275,10 @@
 
         async function toggleVisibilite(id) {
             try {
-                await fetch(`${REPLIT_URL}/toggle-disponibilite/${id}`, { method: 'PUT' });
-                chargerListeAdmin();
+                const res = await fetch(`${REPLIT_URL}/toggle-disponibilite/${id}`, { method: 'PUT' });
+                if(res.ok) {
+                    chargerListeAdmin(); // Rrjé3 n-charjiw l-list mbashra
+                }
             } catch (error) { alert("❌ Erreur de connexion"); }
         }
 
