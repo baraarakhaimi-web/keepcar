@@ -232,19 +232,19 @@
                 document.getElementById('liste-admin').innerHTML = voitures.map(v => {
                     const isDispo = v.disponible !== false;
                     return `
-                    <tr style="${isDispo ? '' : 'opacity: 0.6; background: #f7fafc;'}">
+                    <tr style="${isDispo ? '' : 'opacity: 0.6; background: #fff5f5;'}">
                         <td>
                             <div style="display:flex; align-items:center; gap:10px; text-align:left;">
                                 <img src="${REPLIT_URL}${v.image}" class="thumb-img" style="${isDispo ? '' : 'filter: grayscale(100%);'}">
-                                <b>${v.marque} ${v.modele} ${isDispo ? '' : '<br><span style="color:#e53e3e; font-size:10px;">(Masqué 🙈)</span>'}</b>
+                                <b>${v.marque} ${v.modele} ${isDispo ? '' : '<br><span style="color:#e53e3e; font-size:11px; font-weight:800;">(Louée 🔴)</span>'}</b>
                             </div>
                         </td>
                         <td style="font-size:12px;">⚙️ ${v.transmission}<br>⛽ ${v.carburant}<br>👥 ${v.places || 5} Places</td>
                         <td><b>${v.prixParJour} DH</b></td>
                         <td>
-                            <button class="btn-action btn-edit" onclick="ouvrirModal('${v._id}', '${v.marque}', '${v.modele}', ${v.prixParJour})">✏️</button>
-                            <button class="btn-action btn-view" onclick="toggleVisibilite('${v._id}')">${isDispo ? '👁️' : '🙈'}</button>
-                            <button class="btn-action btn-delete" onclick="supprimerVoiture('${v._id}')">🗑️</button>
+                            <button class="btn-action btn-edit" onclick="ouvrirModal('${v._id}', '${v.marque}', '${v.modele}', ${v.prixParJour})" title="Modifier">✏️</button>
+                            <button class="btn-action btn-view" onclick="toggleVisibilite('${v._id}')" title="Changer l'état (Disponible / Louée)">${isDispo ? '✅' : '🔴'}</button>
+                            <button class="btn-action btn-delete" onclick="supprimerVoiture('${v._id}')" title="Supprimer">🗑️</button>
                         </td>
                     </tr>
                 `}).join('');
