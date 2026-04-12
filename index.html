@@ -1,11 +1,6 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-    <meta property="og:title" content="KEEP CAR | Location de Voitures de Luxe">
-    <meta property="og:description" content="Découvrez notre flotte de voitures premium au Maroc. Réservez votre véhicule de luxe dès aujourd'hui avec KEEP CAR.">
-    <meta property="og:image" content="https://images.unsplash.com/photo-1605515298946-d062f2e9da53?q=80&w=1000&auto=format&fit=crop">
-    <meta property="og:url" content="https://baraarakhaimi-web.github.io/keepcar">
-    <meta property="og:type" content="website">
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>KEEP CAR | Location de Voitures de Luxe</title>
@@ -223,27 +218,6 @@
         </div>
     </div>
 
-    <section style="padding: 60px 20px; background-color: #1a202c; color: white; text-align: center; font-family: sans-serif;">
-        <h2 style="color: #FFD700; margin-bottom: 40px; font-size: 32px;">Ce que disent nos clients</h2>
-        <div style="display: flex; justify-content: center; gap: 20px; flex-wrap: wrap; max-width: 1000px; margin: 0 auto;">
-            <div style="background: #2d3748; padding: 25px; border-radius: 10px; width: 300px; border-bottom: 4px solid #FFD700; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
-                <div style="color: #FFD700; font-size: 20px; margin-bottom: 10px;">★★★★★</div>
-                <p style="font-style: italic; line-height: 1.6; margin-bottom: 15px;">"Service pro et rapide! La Range Rover était nickel et livrée à l'aéroport à l'heure exacte. Merci l'équipe!"</p>
-                <h4 style="color: #fff; margin: 0;">- Youssef M.</h4>
-            </div>
-            <div style="background: #2d3748; padding: 25px; border-radius: 10px; width: 300px; border-bottom: 4px solid #FFD700; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
-                <div style="color: #FFD700; font-size: 20px; margin-bottom: 10px;">★★★★★</div>
-                <p style="font-style: italic; line-height: 1.6; margin-bottom: 15px;">"Meilleure agence à Casablanca. Équipe très à l'écoute, voitures neuves et haut de gamme. Je recommande."</p>
-                <h4 style="color: #fff; margin: 0;">- Sarah B.</h4>
-            </div>
-            <div style="background: #2d3748; padding: 25px; border-radius: 10px; width: 300px; border-bottom: 4px solid #FFD700; box-shadow: 0 4px 6px rgba(0,0,0,0.3);">
-                <div style="color: #FFD700; font-size: 20px; margin-bottom: 10px;">★★★★★</div>
-                <p style="font-style: italic; line-height: 1.6; margin-bottom: 15px;">"Prix transparents, pas de frais cachés et caution rendue rapidement. Expérience parfaite avec KEEP CAR."</p>
-                <h4 style="color: #fff; margin: 0;">- Karim T.</h4>
-            </div>
-        </div>
-    </section>
-
     <footer class="footer">
         <div class="footer-container">
             <div class="footer-col">
@@ -318,9 +292,9 @@
 
         async function chargerVoitures() {
             try {
-               const response = await fetch(`${REPLIT_URL}/toutes-les-voitures`);
+              const response = await fetch(`${REPLIT_URL}/toutes-les-voitures?time=${Date.now()}`);
                 let data = await response.json();
-                toutesLesVoitures = data; /* ✅ N-khelliw kolchi y-douz dima! */
+                toutesLesVoitures = data.filter(v => v.disponible !== false);
                 renderCars(toutesLesVoitures);
                 renderFooterCars(toutesLesVoitures);
                 remplirFiltreMarques(toutesLesVoitures);
@@ -330,21 +304,9 @@
 
         function renderCars(data) {
             const conteneur = document.getElementById('liste-voitures');
-            conteneur.innerHTML = data.map(v => {
-                const isLouee = v.disponible === false; /* ✅ N-choufou wach tomobila m-kriya */
-                
-                return `
-                <div class="carte-voiture reveal active" style="${isLouee ? 'opacity: 0.85;' : ''}">
-                    <div style="position: relative; overflow: hidden; border-radius: 15px 15px 0 0;">
-                        <img src="${REPLIT_URL}${v.image}" class="img-voiture" onerror="this.src='placeholder.jpg'" style="${isLouee ? 'filter: grayscale(60%);' : ''}">
-                        
-                        ${isLouee ? `
-                        <div style="position: absolute; top: 25px; left: -35px; background: #e53e3e; color: white; padding: 8px 45px; transform: rotate(-45deg); font-weight: 800; font-size: 14px; letter-spacing: 2px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); z-index: 10;">
-                            RÉSERVÉE
-                        </div>
-                        ` : ''}
-                    </div>
-
+            conteneur.innerHTML = data.map(v => `
+                <div class="carte-voiture reveal active">
+                    <img src="${REPLIT_URL}${v.image}" class="img-voiture" onerror="this.src='placeholder.jpg'">
                     <div class="details">
                         <h3>${v.marque} ${v.modele}</h3>
                         <div class="badges">
@@ -353,15 +315,10 @@
                             <span class="badge">👥 ${v.places || 5} Places</span> 
                         </div>
                         <div class="prix-container"><span class="prix">${v.prixParJour} DH</span><span style="color: #718096; font-size: 13px;"> / Jour</span></div>
-                        
-                        ${isLouee ? `
-                        <button class="btn-reserver" style="background: #a0aec0; cursor: not-allowed;" disabled>Indisponible</button>
-                        ` : `
                         <button class="btn-reserver" onclick="ouvrirReservation('${v.marque}', '${v.modele}', ${v.prixParJour})">Réserver</button>
-                        `}
                     </div>
                 </div>
-            `}).join('');
+            `).join('');
         }
 
         function remplirFiltreMarques(data) {
